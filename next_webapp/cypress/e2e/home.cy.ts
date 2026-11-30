@@ -1,77 +1,289 @@
-// Home page E2E tests — verifies key content loads and critical interactions work
+// Home page E2E tests — verifies key content and critical interactions.
 // API calls are stubbed so tests run without a live backend.
 //
 // Selectors:
 //   - Page heading:    cy.get('h1')
 //   - Header nav:      cy.get('nav[aria-label="Main navigation"]')
-//   - Category card:   cy.contains('<name>') — cards are plain <div>s, not <a> links
+//   - Category card:   a[aria-label="Explore <category> use cases"]
 //   - Chatbot button:  cy.get('button[aria-label="Open chat"]')
+
 export {};
 
-// Shared stubs — stub home page API calls so every visit() is backend-free
+// Shared category IDs — realistic MongoDB-style IDs
+const BUSINESS_CATEGORY_ID = "65f1a2b3c4d5e6f789012345";
+const TRANSPORT_CATEGORY_ID = "65f1a2b3c4d5e6f789012346";
+
+// Shared stubs — stub home page API calls so tests run without a live backend
 const CATEGORIES_STUB = {
   success: true,
   data: [
-    { id: 1, category_name: 'Business and Economy', description: 'Test category', cover_img: '' },
-    { id: 2, category_name: 'Transport', description: 'Test category 2', cover_img: '' },
+    {
+      id: BUSINESS_CATEGORY_ID,
+      category_name: "Business and Economy",
+      description: "Test category",
+      cover_img: "",
+    },
+    {
+      id: TRANSPORT_CATEGORY_ID,
+      category_name: "Transport",
+      description: "Test category 2",
+      cover_img: "",
+    },
   ],
 };
 
 const USECASES_STUB = {
   success: true,
   data: [
-    { id: 1, title: 'Test Use Case', description: 'Test description', cover_img: '', tags: [] },
-    { id: 2, title: 'Another Use Case', description: 'Another description', cover_img: '', tags: [] },
+    {
+      id: 1,
+      title: "Test Use Case",
+      description: "Test description",
+      cover_img: "",
+      tags: [],
+    },
+    {
+      id: 2,
+      title: "Another Use Case",
+      description: "Another description",
+      cover_img: "",
+      tags: [],
+    },
   ],
 };
 
+// Empty response for category-filtered use cases
+const EMPTY_USECASES_STUB = {
+  success: true,
+  data: [],
+  pagination: {
+    page: 1,
+    pageSize: 9,
+    total: 0,
+    totalPages: 1,
+  },
+};
+
 // 1. Home Page
-describe('Home Page', () => {
+describe("Home Page", () => {
   beforeEach(() => {
-    cy.intercept('GET', '/api/home/categories', { body: CATEGORIES_STUB }).as('categories');
-    cy.intercept('GET', '/api/usecases/recent', { body: USECASES_STUB }).as('recentUseCases');
-    cy.visit('/');
+    cy.intercept("GET", "/api/home/categories", {
+      body: CATEGORIES_STUB,
+    }).as("categories");
+
+    cy.intercept("GET", "/api/usecases/recent", {
+      body: USECASES_STUB,
+    }).as("recentUseCases");
+
+    cy.visit("/");
   });
 
-  it('renders the page heading', () => {
-    // The page should contain a visible h1 heading
-    cy.get('h1').should('be.visible');
+  it("renders the page heading", () => {
+    cy.get("h1").should("be.visible");
   });
 
-  it('renders the header navigation', () => {
-    // Header element should be visible
-    cy.get('header').should('be.visible');
-    // Main navigation should be present
-    cy.get('nav[aria-label="Main navigation"]').should('be.visible');
-    // About Us link should be in the nav
-    cy.contains('About Us').should('be.visible');
+  it("renders the header navigation", () => {
+    cy.get("header").should("be.visible");
+    cy.get('nav[aria-label="Main navigation"]').should("be.visible");
+    cy.contains("About Us").should("be.visible");
   });
 
-  it('loads and displays category cards from API', () => {
-    // Wait for the categories API response before asserting
-    cy.wait('@categories');
-    // Stubbed category name should be visible on the page
-    cy.contains('Business and Economy').should('be.visible');
+  it("loads and displays category cards from API", () => {
+    cy.wait("@categories");
+    cy.contains("Business and Economy").should("be.visible");
   });
 
-  it('loads and displays recent use case cards from API', () => {
-    // Wait for the recent use cases API response before asserting
-    cy.wait('@recentUseCases');
-    // Stubbed use case title should be visible on the page
-    cy.contains('Test Use Case').should('be.visible');
+  it("loads and displays recent use case cards from API", () => {
+    cy.wait("@recentUseCases");
+    cy.contains("Test Use Case").should("be.visible");
   });
 
-  it('displays all category cards returned by the API', () => {
-    // Wait for categories to load before asserting
-    cy.wait('@categories');
-    // Both stubbed categories should be visible as rendered cards
-    cy.contains('Business and Economy').should('be.visible');
-    cy.contains('Transport').should('be.visible');
+  it("displays all category cards returned by the API", () => {
+    cy.wait("@categories");
+
+    cy.contains("Business and Economy").should("be.visible");
+    cy.contains("Transport").should("be.visible");
   });
 
-  it('the chatbot toggle button is visible on the home page', () => {
-    // Wait for both API responses — chatbot may only mount after data is ready
-    cy.wait(['@categories', '@recentUseCases']);
-    cy.get('button[aria-label="Open chat"]').should('be.visible');
+  it("the chatbot toggle button is visible on the home page", () => {
+    cy.wait(["@categories", "@recentUseCases"]);
+
+    cy.get('button[aria-label="Open chat"]').should("be.visible");
+  });
+
+  // 2. F6 — Category Navigation
+
+  it("renders category cards as accessible navigation links", () => {
+    cy.wait("@categories");
+
+    cy.get('a[aria-label="Explore Business and Economy use cases"]')
+      .should("be.visible")
+      .and("have.attr", "href")
+      .and("include", `category_id=${BUSINESS_CATEGORY_ID}`);
+
+    cy.get('a[aria-label="Explore Transport use cases"]')
+      .should("be.visible")
+      .and("have.attr", "href")
+      .and("include", `category_id=${TRANSPORT_CATEGORY_ID}`);
+  });
+
+  it("navigates to the selected category and preserves it after refresh", () => {
+    cy.intercept(
+      {
+        method: "GET",
+        pathname: "/api/usecases",
+        query: { category_id: BUSINESS_CATEGORY_ID },
+      },
+      {
+        body: EMPTY_USECASES_STUB,
+      },
+    ).as("businessUseCases");
+
+    cy.get('a[aria-label="Explore Business and Economy use cases"]').click();
+
+    // Verify navigation to the Use Case Explorer
+    cy.location("pathname").should("match", /\/usecases$/);
+
+    // Verify the real category ID is present in the URL
+    cy.location("search").should(
+      "include",
+      `category_id=${BUSINESS_CATEGORY_ID}`,
+    );
+
+    // Verify the category dropdown selects the correct category
+    cy.get("#use-case-category").should(
+      "have.value",
+      BUSINESS_CATEGORY_ID,
+    );
+
+    // Verify the API receives the selected category ID
+    cy.wait("@businessUseCases")
+      .its("request.query.category_id")
+      .should("equal", BUSINESS_CATEGORY_ID);
+
+    // Verify the translated empty state appears
+    cy.contains(
+      "No use cases match these filters. Try a different search or select All categories.",
+    ).should("be.visible");
+
+    // Refresh the page
+    cy.reload();
+
+    // Verify the category is still selected
+    cy.get("#use-case-category").should(
+      "have.value",
+      BUSINESS_CATEGORY_ID,
+    );
+
+    // Verify the API still receives the selected category ID
+    cy.wait("@businessUseCases")
+      .its("request.query.category_id")
+      .should("equal", BUSINESS_CATEGORY_ID);
+  });
+
+  it("updates the URL when the category dropdown selection changes", () => {
+    // Intercept Business and Transport requests separately
+    cy.intercept(
+      {
+        method: "GET",
+        pathname: "/api/usecases",
+        query: { category_id: BUSINESS_CATEGORY_ID },
+      },
+      {
+        body: EMPTY_USECASES_STUB,
+      },
+    ).as("businessUseCases");
+
+    cy.intercept(
+      {
+        method: "GET",
+        pathname: "/api/usecases",
+        query: { category_id: TRANSPORT_CATEGORY_ID },
+      },
+      {
+        body: EMPTY_USECASES_STUB,
+      },
+    ).as("transportUseCases");
+
+    // Navigate to the Business category first
+    cy.get('a[aria-label="Explore Business and Economy use cases"]').click();
+
+    cy.get("#use-case-category").should(
+      "have.value",
+      BUSINESS_CATEGORY_ID,
+    );
+
+    cy.wait("@businessUseCases");
+
+    // Change the selected category to Transport
+    cy.get("#use-case-category").select(TRANSPORT_CATEGORY_ID);
+
+    // Verify the URL updates
+    cy.location("search").should(
+      "include",
+      `category_id=${TRANSPORT_CATEGORY_ID}`,
+    );
+
+    // Verify the dropdown selection updates
+    cy.get("#use-case-category").should(
+      "have.value",
+      TRANSPORT_CATEGORY_ID,
+    );
+
+    // Verify the API receives the Transport category ID
+    cy.wait("@transportUseCases")
+      .its("request.query.category_id")
+      .should("equal", TRANSPORT_CATEGORY_ID);
+
+    // Verify the updated selection survives a refresh
+    cy.reload();
+
+    cy.get("#use-case-category").should(
+      "have.value",
+      TRANSPORT_CATEGORY_ID,
+    );
+
+    cy.wait("@transportUseCases")
+      .its("request.query.category_id")
+      .should("equal", TRANSPORT_CATEGORY_ID);
+  });
+
+  it("allows homepage category cards to be activated using the keyboard", () => {
+    cy.intercept(
+      {
+        method: "GET",
+        pathname: "/api/usecases",
+        query: { category_id: BUSINESS_CATEGORY_ID },
+      },
+      {
+        body: EMPTY_USECASES_STUB,
+      },
+    ).as("businessUseCases");
+
+    const selector =
+      'a[aria-label="Explore Business and Economy use cases"]';
+
+    // Verify the link is visible
+    cy.get(selector).should("be.visible");
+
+    // Verify visible keyboard focus styling is defined
+    cy.get(selector)
+      .should("have.class", "focus-visible:ring-4");
+
+    // Focus the actual link
+    cy.get(selector).focus().should("have.focus");
+
+    // Activate using Enter
+    cy.press("Enter");
+
+    // Verify navigation
+    cy.location("pathname").should("match", /\/usecases$/);
+
+    cy.location("search").should(
+      "include",
+      `category_id=${BUSINESS_CATEGORY_ID}`,
+    );
+
+    cy.wait("@businessUseCases");
   });
 });
