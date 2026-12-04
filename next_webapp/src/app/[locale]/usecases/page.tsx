@@ -27,7 +27,9 @@ const UseCases: React.FC = () => {
   const [categoryStatus, setCategoryStatus] = useState<
     "loading" | "ready" | "error"
   >("loading");
-  const [categoryId, setCategoryId] = useState("");
+  const [categoryId, setCategoryId] = useState(
+    searchParams.get("category_id") ?? ""
+  );
   const [resultsError, setResultsError] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -275,10 +277,28 @@ const UseCases: React.FC = () => {
               value={categoryId}
               disabled={categoryStatus !== "ready" || categories.length === 0}
               onChange={(event) => {
-                setCategoryId(event.target.value);
+                const selectedCategoryId = event.target.value;
+
+                setCategoryId(selectedCategoryId);
                 setDebouncedTerm(searchTerm);
                 setDebouncedMode(searchMode);
                 setPage(1);
+
+                // Keep the selected category in the URL for refresh persistence.
+                const params = new URLSearchParams(window.location.search);
+
+                if (selectedCategoryId) {
+                  params.set("category_id", selectedCategoryId);
+                } else {
+                  params.delete("category_id");
+                }
+
+                const query = params.toString();
+                const updatedUrl = `${window.location.pathname}${
+                  query ? `?${query}` : ""
+                }${window.location.hash}`;
+
+                window.history.replaceState(null, "", updatedUrl);
               }}
             >
               <option value="">{t("All categories")}</option>
