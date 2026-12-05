@@ -7,6 +7,7 @@ Index of all MOP data science use cases, including domain, trimester, GitHub loc
 | Use Case Name | Updated | Domain | Author | Use Case Location |
 | :---: | :---: | :---: | :---: | :---: |
 | UC00006_Cycling_Infrastructure_and_Future_Population_Growth_2023-2043 | T2 2026 | Transport and Mobility | Angie Hollingworth and Mick Wiedermann (updated: Sumit Adhikari) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00006_Cycling_Infrastructure_and_Future_Population_Growth_2023-2043.ipynb) |
+| UC00008_Self_Designed_Walking_Tour | T3 2026 | Tourism and Hospitality | Amy Tran (updated: Ovin Deemal Sudasinghage) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00008_Self_Designed_Walking_Tour.ipynb) |
 | UC00009_Melbourne_Child_Friendly_Places_Analysis_2023 | T2 2026 | Education and Teaching | Arjun Jamwal (updated: Aayush Patel) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00009_Melbourne_Child_Friendly_Places_Analysis_2023.ipynb) |
 | UC00010_2023_Melbourne_Liveability_Assessment | T2 2026 | Urban Planning and Development | Siju Deng (updated: Rukshan Dias) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00010_2023_Melbourne_Liveability_Assessment.ipynb) |
 | UC00021_Litter_Traps_and_Public_Amenities | T2 2026 | Environmental Sustainability | Tharusha Cao and Thomas Warren (updated: Maanak Gadia) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00021_Litter_Traps_and_Public_Amenities.ipynb) |
@@ -62,7 +63,8 @@ Index of all MOP data science use cases, including domain, trimester, GitHub loc
 | Use Case Name | Use Case Location | Domain | Data Collection Method | Author |
 | :---: | :---: | :---: | :---: | :---: |
 | UC00007_Population_and_Accidents | [File Link](https://github.com/Chameleon-company/MOP-Code/tree/504ad63b31c4432400d9cfcafd280529df2e3f0d/datascience/usecases/READY%20TO%20PUBLISH/Safety_and_Security/2023/T2/UC00007_Population_and_Accidents) | Safety and Security | `requests.get()` | Kruthi Shetty |
-| UC00008_Self_Designed_Walking_Tour | [File Link](https://github.com/Chameleon-company/MOP-Code/tree/504ad63b31c4432400d9cfcafd280529df2e3f0d/datascience/usecases/READY%20TO%20PUBLISH/Tourism_and_Hospitality/2023/UC00008_Self_Designed_Walking_Tour) | Tourism and Hospitality | `requests.get()` | Amy Tran |
+
+
 
 
 #### T3 2023
