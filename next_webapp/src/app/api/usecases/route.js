@@ -146,8 +146,8 @@ export async function GET(request) {
     const search = url.searchParams.get("search")?.trim() || "";
     const keyword = (q || search).slice(0, 200);
 
-    const categoryId = url.searchParams.get("category_id");
-    const tagId = url.searchParams.get("tag_id");
+    const categoryId = url.searchParams.get("category_id")?.trim() || "";
+    const tagId = url.searchParams.get("tag_id")?.trim() || "";
     const tagIds = url.searchParams.get("tag_ids");
     const tagSlug = url.searchParams.get("tag")?.trim();
     // tag_name: search tags by name (ilike), used by the usecases explore page

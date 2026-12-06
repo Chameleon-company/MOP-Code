@@ -194,6 +194,33 @@ describe('GET /api/usecases - MongoDB filters', () => {
     });
   });
 
+  test('ObjectId tag ID filters tags.id', async () => {
+    setupMongoResult([UC_1], 1);
+
+    await GET(makeRequest(`http://localhost/api/usecases?tag_id=${OBJECT_ID}`));
+
+    expect(getMongoFilter()).toEqual({
+      $or: [
+        { 'tags.id': { $in: [OBJECT_ID] } },
+      ],
+    });
+  });
+
+  test('combines tag_id and mixed ObjectId/legacy tag_ids', async () => {
+    setupMongoResult([UC_1], 1);
+
+    await GET(
+      makeRequest(`http://localhost/api/usecases?tag_id=4&tag_ids=${OBJECT_ID},5`),
+    );
+
+    expect(getMongoFilter()).toEqual({
+      $or: [
+        { 'tags.id': { $in: [OBJECT_ID] } },
+        { 'tags.legacy_id': { $in: ['4', '5'] } },
+      ],
+    });
+  });
+
   test('tag slug filters the embedded tags.slug field', async () => {
     await GET(
       makeRequest(
@@ -307,6 +334,24 @@ describe('GET /api/usecases - MongoDB filters', () => {
     expect(filter.$or[1].description).toEqual(expect.any(RegExp));
   });
 
+  test.each([
+    ['title', 'title'],
+    ['description', 'description'],
+  ])('category and q combine for %s search', async (searchBy, field) => {
+    setupMongoResult([UC_1], 1);
+
+    await GET(
+      makeRequest(
+        `http://localhost/api/usecases?category_id=${OBJECT_ID}&q=playground&search_by=${searchBy}`,
+      ),
+    );
+
+    const filter = getMongoFilter();
+    expect(filter['category.id']).toBe(OBJECT_ID);
+    expect(filter[field]).toEqual(expect.any(RegExp));
+    expect(filter[field].source).toBe('playground');
+    expect(filter.$or).toBeUndefined();
+  });
   test('escapes regular expression characters in keyword input', async () => {
     await GET(
       makeRequest(
@@ -406,6 +451,29 @@ describe('GET /api/usecases - combined filters', () => {
     expect(filter.$or).toHaveLength(2);
   });
 
+  test('combines category with title/description keyword search and counts the full filter', async () => {
+    const chain = setupMongoResult([UC_1], 7);
+
+    const response = await GET(
+      makeRequest(
+        `http://localhost/api/usecases?q=park&category_id=${OBJECT_ID}&page=2&pageSize=3`,
+      ),
+    );
+    const body = await response.json();
+    const filter = getMongoFilter();
+
+    expect(response.status).toBe(200);
+    expect(filter['category.id']).toBe(OBJECT_ID);
+    expect(filter.$or).toHaveLength(2);
+    expect(filter.$or[0].title).toEqual(expect.any(RegExp));
+    expect(filter.$or[1].description).toEqual(expect.any(RegExp));
+    expect(UseCase.countDocuments).toHaveBeenCalledWith(filter);
+    expect(UseCase.find).toHaveBeenCalledWith(filter);
+    expect(body.pagination).toEqual({ page: 2, pageSize: 3, total: 7, totalPages: 3 });
+    expect(chain.skip).toHaveBeenCalledWith(3);
+    expect(chain.limit).toHaveBeenCalledWith(3);
+  });
+
   test('combines category and tag ID filters', async () => {
     setupMongoResult([UC_1], 1);
 
@@ -460,6 +528,38 @@ describe('GET /api/usecases - combined filters', () => {
     });
   });
 
+  test('combines tag_name and keyword search without overwriting either condition', async () => {
+    setupMongoResult([UC_1], 1);
+
+    const response = await GET(
+      makeRequest('http://localhost/api/usecases?q=playground&tag_name=park'),
+    );
+    const filter = getMongoFilter();
+
+    expect(response.status).toBe(200);
+    expect(filter['tags.name']).toEqual(expect.any(RegExp));
+    expect(filter['tags.name'].source).toBe('park');
+    expect(filter.$or).toHaveLength(2);
+    expect(filter.$or[0].title).toEqual(expect.any(RegExp));
+    expect(filter.$or[1].description).toEqual(expect.any(RegExp));
+  });
+
+  test('combines tag_name and keyword with search_by title', async () => {
+    setupMongoResult([UC_1], 1);
+
+    await GET(
+      makeRequest(
+        'http://localhost/api/usecases?q=playground&search_by=title&tag_name=park',
+      ),
+    );
+
+    const filter = getMongoFilter();
+    expect(filter.title).toEqual(expect.any(RegExp));
+    expect(filter.title.source).toBe('playground');
+    expect(filter['tags.name']).toEqual(expect.any(RegExp));
+    expect(filter['tags.name'].source).toBe('park');
+  });
+
   test('combines keyword and tag slug', async () => {
     setupMongoResult([UC_1], 1);
 
@@ -500,6 +600,22 @@ describe('GET /api/usecases - combined filters', () => {
     const response = await GET(
       makeRequest(
         'http://localhost/api/usecases',
+      ),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.count).toBe(3);
+    expect(body.pagination.total).toBe(3);
+    expect(getMongoFilter()).toEqual({});
+  });
+
+  test('empty and whitespace-only category/tag filters do not add Mongo conditions', async () => {
+    setupMongoResult([UC_1, UC_2, UC_3], 3);
+
+    const response = await GET(
+      makeRequest(
+        'http://localhost/api/usecases?category_id=%20%20&tag_id=%20&tag_ids=%20%2C%20&tag=%20%20&tag_name=%20',
       ),
     );
     const body = await response.json();
