@@ -7,7 +7,9 @@ export enum CATEGORY {
 
 export enum SEARCH_MODE {
   TITLE = "title",
+  // UI mode serialized to the API as "all": title plus description, not notebook body.
   CONTENT = "content",
+  // Tag mode is sent through the tag_name query parameter.
   TAG = "tag"
 }
 

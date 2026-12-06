@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { CATEGORY } from "../../types";
 import { ChevronDown, Search } from "lucide-react";
 
-export type LocalSearchMode = "title" | "tag";
+export type LocalSearchMode = "title" | "content" | "tag";
 
 interface SearchBarProps {
   onSearch: (
@@ -34,6 +34,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
     {
       value: "title",
       label: t("Search by title"),
+    },
+    {
+      value: "content",
+      label: t("Search by content"),
     },
     {
       value: "tag",

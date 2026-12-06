@@ -178,6 +178,7 @@
     "Use cases unavailable": "Could not load use cases. Please try again.",
     "No category results": "No use cases match these filters. Try a different search or select All categories.",
     "Search by title": "Search by title",
+    "Search by content": "Search by content",
     "Internet": "Internet",
     "EV": "EV",
     "Security": "Security",
