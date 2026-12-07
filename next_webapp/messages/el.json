@@ -195,6 +195,11 @@
     "Case Study Gallery": "Συλλογή μελετών περίπτωσης",
     "Tiled showcase": "Παρουσίαση περιπτώσεων χρήσης",
     "Showing use cases": "Εμφάνιση {shown} από {total} περιπτώσεις χρήσης",
+    "Sort by": "Ταξινόμηση κατά",
+    "Newest first": "Νεότερα πρώτα",
+    "Oldest first": "Παλαιότερα πρώτα",
+    "Title A-Z": "Τίτλος Α-Ω",
+    "Title Z-A": "Τίτλος Ω-Α",
     "Page of": "Σελίδα {page} από {totalPages}"
   },
   "licensing": {

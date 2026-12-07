@@ -195,6 +195,11 @@
     "Case Study Gallery": "معرض دراسات الحالة",
     "Tiled showcase": "عرض حالات الاستخدام",
     "Showing use cases": "عرض {shown} من أصل {total} حالة استخدام",
+    "Sort by": "ترتيب حسب",
+    "Newest first": "الأحدث أولاً",
+    "Oldest first": "الأقدم أولاً",
+    "Title A-Z": "العنوان من أ إلى ي",
+    "Title Z-A": "العنوان من ي إلى أ",
     "Page of": "الصفحة {page} من {totalPages}"
   },
   "licensing": {

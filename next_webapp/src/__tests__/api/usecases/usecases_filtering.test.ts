@@ -1,3 +1,4 @@
+
 /**
  * @jest-environment node
  *
@@ -541,5 +542,24 @@ describe('GET /api/usecases - combined filters', () => {
     expect(response.status).toBe(500);
     expect(body.success).toBe(false);
     expect(body.code).toBe('INTERNAL_ERROR');
+  });
+});
+
+// F7 — Sorting
+describe('GET /api/usecases - sorting', () => {
+  test('applies the requested sort field and order', async () => {
+    const chain = setupMongoResult([UC_1], 1);
+
+    const response = await GET(
+      makeRequest(
+        'http://localhost/api/usecases?sortBy=title&sortOrder=ASC',
+      ),
+    );
+
+    expect(response.status).toBe(200);
+
+    expect(chain.sort).toHaveBeenCalledWith({
+      title: 1,
+    });
   });
 });

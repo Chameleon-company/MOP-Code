@@ -153,6 +153,34 @@ export async function GET(request) {
     // tag_name: search tags by name (ilike), used by the usecases explore page
     const tagName = url.searchParams.get("tag_name")?.trim();
 
+    // F7: Validate sorting parameters.
+    const sortBy = url.searchParams.get("sortBy")?.trim() || "created_at";
+    const allowedSortFields = ["created_at", "updated_at", "title"];
+
+    if (!allowedSortFields.includes(sortBy)) {
+      return errorResponse(
+        "sortBy must be one of: created_at, updated_at, title",
+        400,
+        "INVALID_SORT_BY",
+        request,
+      );
+    }
+
+    const sortOrder = (
+      url.searchParams.get("sortOrder") ?? "DESC"
+    ).toUpperCase();
+
+    if (!["ASC", "DESC"].includes(sortOrder)) {
+      return errorResponse(
+        "sortOrder must be ASC or DESC",
+        400,
+        "INVALID_SORT_ORDER",
+        request,
+      );
+    }
+
+    const sortDirection = sortOrder === "ASC" ? 1 : -1;
+
     // Validate page
     const rawPage = url.searchParams.get("page");
     if (rawPage !== null && (isNaN(Number(rawPage)) || Number(rawPage) < 1)) {
@@ -280,7 +308,7 @@ export async function GET(request) {
     const [total, docs] = await Promise.all([
       UseCase.countDocuments(filter),
       UseCase.find(filter)
-        .sort({ created_at: -1 })
+        .sort({ [sortBy]: sortDirection })
         .skip(from)
         .limit(pageSize)
         .lean(),

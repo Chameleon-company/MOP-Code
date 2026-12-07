@@ -195,6 +195,11 @@
     "Case Study Gallery": "केस स्टडी गैलरी",
     "Tiled showcase": "उपयोग मामलों का प्रदर्शन",
     "Showing use cases": "{total} में से {shown} उपयोग मामले दिखाए जा रहे हैं",
+    "Sort by": "इसके अनुसार क्रमबद्ध करें",
+    "Newest first": "नवीनतम पहले",
+    "Oldest first": "सबसे पुराने पहले",
+    "Title A-Z": "शीर्षक A-Z",
+    "Title Z-A": "शीर्षक Z-A",
     "Page of": "पृष्ठ {page} / {totalPages}"
   },
   "licensing": {
