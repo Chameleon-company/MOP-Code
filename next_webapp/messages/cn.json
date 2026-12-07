@@ -195,6 +195,11 @@
     "Case Study Gallery": "案例研究图库",
     "Tiled showcase": "用例展示",
     "Showing use cases": "正在显示 {total} 个用例中的 {shown} 个",
+    "Sort by": "排序方式",
+    "Newest first": "最新优先",
+    "Oldest first": "最早优先",
+    "Title A-Z": "标题 A-Z",
+    "Title Z-A": "标题 Z-A",
     "Page of": "第 {page} 页，共 {totalPages} 页"
   },
   "licensing": {

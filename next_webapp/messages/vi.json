@@ -195,6 +195,11 @@
     "Case Study Gallery": "Thư viện nghiên cứu tình huống",
     "Tiled showcase": "Bộ sưu tập các trường hợp sử dụng",
     "Showing use cases": "Hiển thị {shown} trên {total} trường hợp sử dụng",
+    "Sort by": "Sắp xếp theo",
+    "Newest first": "Mới nhất trước",
+    "Oldest first": "Cũ nhất trước",
+    "Title A-Z": "Tiêu đề A-Z",
+    "Title Z-A": "Tiêu đề Z-A",
     "Page of": "Trang {page} trên {totalPages}"
   },
   "licensing": {

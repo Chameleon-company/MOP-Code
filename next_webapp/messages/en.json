@@ -195,6 +195,11 @@
     "Case Study Gallery": "Case Study Gallery",
     "Tiled showcase": "Tiled showcase of use cases",
     "Showing use cases": "Showing {shown} of {total} use cases",
+    "Sort by": "Sort by",
+    "Newest first": "Newest first",
+    "Oldest first": "Oldest first",
+    "Title A-Z": "Title A-Z",
+    "Title Z-A": "Title Z-A",
     "Page of": "Page {page} of {totalPages}"
   },
   "licensing": {

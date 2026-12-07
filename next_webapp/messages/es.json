@@ -195,6 +195,11 @@
     "Case Study Gallery": "Galería de casos de estudio",
     "Tiled showcase": "Muestra de casos de uso",
     "Showing use cases": "Mostrando {shown} de {total} casos de uso",
+    "Sort by": "Ordenar por",
+    "Newest first": "Más recientes primero",
+    "Oldest first": "Más antiguos primero",
+    "Title A-Z": "Título A-Z",
+    "Title Z-A": "Título Z-A",
     "Page of": "Página {page} de {totalPages}"
   },
   "licensing": {
