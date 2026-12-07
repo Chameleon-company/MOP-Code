@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { locales } from "./i18n";
+import logger from "./utils/logger";
 
 // next-intl middleware instance (handles locale detection + redirects)
 const intlMiddleware = createMiddleware({
@@ -155,11 +156,8 @@ export default async function middleware(request: NextRequest) {
   const userAgent = request.headers.get('user-agent') || 'unknown';
   const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
 
-  // Get user info from headers (set by previous middleware runs)
-  const userId = request.headers.get('x-user-id');
-  const userRole = request.headers.get('x-user-role');
-
-  // Log incoming request
+  // Log request details to the console. User identity is deliberately
+  // excluded here because incoming identity headers are not yet verified.
   console.info(JSON.stringify({
     level: 'info',
     message: `Request: ${method} ${pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`,
@@ -168,8 +166,6 @@ export default async function middleware(request: NextRequest) {
     url: `${pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`,
     ip_address: ip,
     user_agent: userAgent,
-    user_id: userId || undefined,
-    user_role: userRole,
   }));
 
   // 1. Always-public paths: skip auth and delegate locale routing to intl
@@ -237,6 +233,30 @@ export default async function middleware(request: NextRequest) {
     );
   }
 
+  // Persist authenticated write requests using the verified JWT identity.
+  const verifiedUserId =
+    typeof payload.userId === "string" && payload.userId.trim() !== ""
+      ? payload.userId
+      : null;
+
+  if (
+    verifiedUserId &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(method)
+  ) {
+    logger.info(
+      `Request: ${method} ${pathname}`,
+      {
+        source: "middleware",
+        method,
+        url: pathname,
+        ip_address: ip,
+        user_agent: userAgent,
+        user_id: verifiedUserId,
+        user_role: payload.roleName,
+      },
+    );
+  }
+
   // 5. Token is valid: attach decoded claims to request headers for
   //    downstream route handlers and server components.
   const requestHeaders = new Headers(request.headers);
@@ -249,6 +269,7 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  runtime: "nodejs",
   matcher: [
 
     // next-intl required patterns
