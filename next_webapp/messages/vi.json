@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "Trường hợp người dùng",
     "All categories": "Tất cả các danh mục",
+    "Sort by": "Sắp xếp theo",
+    "Newest": "Mới nhất",
+    "Oldest": "Cũ nhất",
+    "Title A-Z": "Tiêu đề A–Z",
+    "Recently updated": "Cập nhật gần đây",
     "Category filter": "Danh mục",
     "Loading categories": "Đang tải danh mục…",
     "Categories unavailable": "Không tải được danh mục. Bạn vẫn có thể tìm kiếm.",

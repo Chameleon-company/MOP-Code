@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "Casi utente",
     "All categories": "Tutte le categorie",
+    "Sort by": "Ordina per",
+    "Newest": "Più recenti",
+    "Oldest": "Meno recenti",
+    "Title A-Z": "Titolo A–Z",
+    "Recently updated": "Aggiornati di recente",
     "Category filter": "Categoria",
     "Loading categories": "Caricamento delle categorie…",
     "Categories unavailable": "Impossibile caricare le categorie. Puoi comunque cercare.",
