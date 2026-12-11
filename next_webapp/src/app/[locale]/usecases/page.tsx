@@ -13,6 +13,26 @@ import Tooglebutton from "../Tooglebutton/Tooglebutton";
 import { apiFetch } from "@/lib/apiFetch";
 
 const PAGE_SIZE = 9;
+const SORT_OPTIONS = {
+  newest: {
+    sortBy: "created_at",
+    sortOrder: "desc",
+  },
+  oldest: {
+    sortBy: "created_at",
+    sortOrder: "asc",
+  },
+  title: {
+    sortBy: "title",
+    sortOrder: "asc",
+  },
+  updated: {
+    sortBy: "updated_at",
+    sortOrder: "desc",
+  },
+} as const;
+
+type SortOption = keyof typeof SORT_OPTIONS;
 
 type PublicCategory = { id: string; category_name: string };
 
@@ -27,9 +47,12 @@ const UseCases: React.FC = () => {
   const [categoryStatus, setCategoryStatus] = useState<
     "loading" | "ready" | "error"
   >("loading");
-  const [categoryId, setCategoryId] = useState("");
+  const [categoryId, setCategoryId] = useState(
+    searchParams.get("category_id") ?? ""
+  );
   const [resultsError, setResultsError] = useState(false);
   const [page, setPage] = useState(1);
+  const [sortOption, setSortOption] = useState<SortOption>("newest");
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
@@ -98,16 +121,21 @@ const UseCases: React.FC = () => {
       term: string,
       mode: LocalSearchMode,
       selectedCategoryId: string,
+      selectedSort: SortOption,
       signal: AbortSignal,
     ) => {
       setLoading(true);
       setResultsError(false);
 
       try {
-        const params = new URLSearchParams({
-          page: String(currentPage),
-          pageSize: String(PAGE_SIZE),
-        });
+        const { sortBy, sortOrder } = SORT_OPTIONS[selectedSort];
+
+const params = new URLSearchParams({
+  page: String(currentPage),
+  pageSize: String(PAGE_SIZE),
+  sortBy,
+  sortOrder,
+});
 
         if (selectedCategoryId) params.set("category_id", selectedCategoryId);
 
@@ -183,17 +211,34 @@ const UseCases: React.FC = () => {
   }, [searchTerm, searchMode]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetchUsecases(
-      page,
-      debouncedTerm,
-      debouncedMode,
-      categoryId,
-      controller.signal,
-    );
-    return () => controller.abort();
-  }, [page, debouncedTerm, debouncedMode, categoryId, fetchUsecases]);
+  const controller = new AbortController();
 
+  fetchUsecases(
+    page,
+    debouncedTerm,
+    debouncedMode,
+    categoryId,
+    sortOption,
+    controller.signal,
+  );
+
+  return () => controller.abort();
+}, [
+  page,
+  debouncedTerm,
+  debouncedMode,
+  categoryId,
+  sortOption,
+  fetchUsecases,
+]);
+const handleSortChange = (
+  event: React.ChangeEvent<HTMLSelectElement>,
+) => {
+  setSortOption(event.target.value as SortOption);
+  setDebouncedTerm(searchTerm);
+  setDebouncedMode(searchMode);
+  setPage(1);
+};
   // Submit search immediately
   const handleSearch = useCallback(
     (term: string, mode: LocalSearchMode, _cat: CATEGORY) => {
@@ -275,10 +320,28 @@ const UseCases: React.FC = () => {
               value={categoryId}
               disabled={categoryStatus !== "ready" || categories.length === 0}
               onChange={(event) => {
-                setCategoryId(event.target.value);
+                const selectedCategoryId = event.target.value;
+
+                setCategoryId(selectedCategoryId);
                 setDebouncedTerm(searchTerm);
                 setDebouncedMode(searchMode);
                 setPage(1);
+
+                // Keep the selected category in the URL for refresh persistence.
+                const params = new URLSearchParams(window.location.search);
+
+                if (selectedCategoryId) {
+                  params.set("category_id", selectedCategoryId);
+                } else {
+                  params.delete("category_id");
+                }
+
+                const query = params.toString();
+                const updatedUrl = `${window.location.pathname}${
+                  query ? `?${query}` : ""
+                }${window.location.hash}`;
+
+                window.history.replaceState(null, "", updatedUrl);
               }}
             >
               <option value="">{t("All categories")}</option>
@@ -298,6 +361,26 @@ const UseCases: React.FC = () => {
                 categories.length === 0 &&
                 t("No categories")}
             </span>
+            <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
+  <label
+    htmlFor="use-case-sort"
+    className="text-sm font-medium"
+  >
+    {t("Sort by")}
+  </label>
+
+  <select
+    id="use-case-sort"
+    value={sortOption}
+    onChange={handleSortChange}
+    className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800"
+  >
+    <option value="newest">{t("Newest")}</option>
+    <option value="oldest">{t("Oldest")}</option>
+    <option value="title">{t("Title A-Z")}</option>
+    <option value="updated">{t("Recently updated")}</option>
+  </select>
+</div>
           </div>
 
           {loading ? (

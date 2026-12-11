@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "حالات المستخدم",
     "All categories": "جميع الفئات",
+    "Sort by": "الترتيب حسب",
+    "Newest": "الأحدث",
+    "Oldest": "الأقدم",
+    "Title A-Z": "العنوان أبجدياً",
+    "Recently updated": "تم تحديثها مؤخراً",
     "Category filter": "الفئة",
     "Loading categories": "جارٍ تحميل الفئات…",
     "Categories unavailable": "تعذّر تحميل الفئات. لا يزال بإمكانك البحث.",
