@@ -291,6 +291,22 @@ describe('GET /api/usecases - MongoDB filters', () => {
     expect(filter.$or[1].description).toEqual(expect.any(RegExp));
   });
 
+  test('search_by all covers title and description', async () => {
+    setupMongoResult([UC_1], 1);
+
+    await GET(
+      makeRequest(
+        'http://localhost/api/usecases?q=playground&search_by=all',
+      ),
+    );
+
+    const filter = getMongoFilter();
+
+    expect(filter.$or).toHaveLength(2);
+    expect(filter.$or[0].title).toEqual(expect.any(RegExp));
+    expect(filter.$or[1].description).toEqual(expect.any(RegExp));
+  });
+
   test('escapes regular expression characters in keyword input', async () => {
     await GET(
       makeRequest(

@@ -98,6 +98,42 @@ describe("Home Page", () => {
     cy.contains("Test Use Case").should("be.visible");
   });
 
+  it("previews and submits Content search with the supported all mode", () => {
+    cy.intercept("GET", "/api/usecases?*", (request) => {
+      if (
+        request.query.search_by === "all" &&
+        request.query.search === "water"
+      ) {
+        request.alias = "contentSearch";
+      }
+      request.reply({ body: USECASES_STUB });
+    });
+    cy.intercept({ method: "GET", pathname: "/en/usecases" }, (request) => {
+      if (
+        request.query.search_by === "all" &&
+        request.query.search === "water"
+      ) {
+        request.alias = "contentExplorerNavigation";
+      }
+    });
+
+    cy.contains('button.search-option', 'Content').click();
+    cy.get('.search-input').type('water');
+
+    cy.wait("@contentSearch").its("request.query").should("deep.include", {
+      search: "water",
+      search_by: "all",
+    });
+
+    cy.get("button.search-button").click();
+    cy.wait("@contentExplorerNavigation")
+      .its("request.query")
+      .should("deep.include", {
+        search: "water",
+        search_by: "all",
+      });
+  });
+
   it("displays all category cards returned by the API", () => {
     cy.wait("@categories");
 
