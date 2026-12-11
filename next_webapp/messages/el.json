@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "Περιπτώσεις Χρηστών",
     "All categories": "Όλες οι Κατηγορίες",
+    "Sort by": "Ταξινόμηση κατά",
+    "Newest": "Νεότερα",
+    "Oldest": "Παλαιότερα",
+    "Title A-Z": "Τίτλος Α–Ω",
+    "Recently updated": "Πρόσφατα ενημερωμένα",
     "Category filter": "Κατηγορία",
     "Loading categories": "Φόρτωση κατηγοριών…",
     "Categories unavailable": "Δεν ήταν δυνατή η φόρτωση των κατηγοριών. Μπορείτε να συνεχίσετε την αναζήτηση.",

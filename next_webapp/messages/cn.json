@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "用户案例",
     "All categories": "所有类别",
+    "Sort by": "排序方式",
+    "Newest": "最新",
+    "Oldest": "最早",
+    "Title A-Z": "标题 A–Z",
+    "Recently updated": "最近更新",
     "Category filter": "类别",
     "Loading categories": "正在加载类别…",
     "Categories unavailable": "无法加载类别。您仍然可以搜索。",

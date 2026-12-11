@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "उपयोगकर्ता मामले",
     "All categories": "सभी श्रेणियाँ",
+    "Sort by": "क्रमबद्ध करें",
+    "Newest": "नवीनतम",
+    "Oldest": "सबसे पुराने",
+    "Title A-Z": "शीर्षक A–Z",
+    "Recently updated": "हाल ही में अपडेट किए गए",
     "Category filter": "श्रेणी",
     "Loading categories": "श्रेणियाँ लोड हो रही हैं…",
     "Categories unavailable": "श्रेणियाँ लोड नहीं हो सकीं। आप अब भी खोज सकते हैं।",

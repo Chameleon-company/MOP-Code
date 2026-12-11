@@ -171,6 +171,11 @@
   "usecases": {
     "User Cases": "Use Cases",
     "All categories": "All categories",
+    "Sort by": "Sort by",
+    "Newest": "Newest",
+    "Oldest": "Oldest",
+    "Title A-Z": "Title A–Z",
+    "Recently updated": "Recently updated",
     "Category filter": "Category",
     "Loading categories": "Loading categories…",
     "Categories unavailable": "Could not load categories. You can still search.",
