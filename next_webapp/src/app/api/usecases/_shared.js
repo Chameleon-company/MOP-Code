@@ -34,6 +34,14 @@ export class InvalidCategoryRefError extends Error {
 const OBJECT_ID_RE = /^[a-fA-F0-9]{24}$/; // This is for MongoDB ObjectId's (24 characters, hexadecimal)
 const LEGACY_ID_RE = /^\d+$/; // This is for legacy Supabase ID's (numeric)
 
+export function isObjectIdString(value) {
+  return typeof value === "string" && OBJECT_ID_RE.test(value);
+}
+
+export function isLegacyNumericId(value) {
+  return typeof value === "string" && LEGACY_ID_RE.test(value);
+}
+
 
 // Resolve an embedded category ref from an incoming category_id. The admin
 // add/edit forms still source category_id from /api/categories, which is
@@ -61,7 +69,7 @@ export async function resolveCategoryRef(categoryId) {
   // Deliberately NOT trimmed. Trimming the ID could change which legacy_id
   // values match.
   const idStr = String(categoryId);
-  if (!OBJECT_ID_RE.test(idStr) && !LEGACY_ID_RE.test(idStr)){
+  if (!isObjectIdString(idStr) && !isLegacyNumericId(idStr)){
     throw new InvalidCategoryRefError(idStr);
   }
 

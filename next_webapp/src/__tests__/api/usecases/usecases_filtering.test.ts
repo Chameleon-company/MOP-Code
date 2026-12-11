@@ -135,16 +135,16 @@ describe('GET /api/usecases - MongoDB filters', () => {
     });
   });
 
-  test('non-ObjectId category remains a legacy ID', async () => {
-    await GET(
-      makeRequest(
-        'http://localhost/api/usecases?category_id=abc',
-      ),
+  test('invalid non-numeric category ID returns 400 INVALID_CATEGORY_ID', async () => {
+    const response = await GET(
+      makeRequest('http://localhost/api/usecases?category_id=abc'),
     );
+    const body = await response.json();
 
-    expect(getMongoFilter()).toEqual({
-      'category.legacy_id': 'abc',
-    });
+    expect(response.status).toBe(400);
+    expect(body.code).toBe('INVALID_CATEGORY_ID');
+    expect(dbConnect).not.toHaveBeenCalled();
+    expect(UseCase.find).not.toHaveBeenCalled();
   });
 
   test('legacy tag ID filters tags.legacy_id', async () => {
@@ -173,7 +173,7 @@ describe('GET /api/usecases - MongoDB filters', () => {
 
     const response = await GET(
       makeRequest(
-        `http://localhost/api/usecases?tag_ids=${OBJECT_ID},2,abc`,
+        `http://localhost/api/usecases?tag_ids=${OBJECT_ID},2`,
       ),
     );
 
@@ -187,11 +187,27 @@ describe('GET /api/usecases - MongoDB filters', () => {
         },
         {
           'tags.legacy_id': {
-            $in: ['2', 'abc'],
+            $in: ['2'],
           },
         },
       ],
     });
+  });
+
+  test.each([
+    'tag_id=abc',
+    'tag_ids=5,abc',
+    'tag_id=abcdefghijkl',
+  ])('invalid tag ID filter %s returns 400 INVALID_TAG_ID', async (query) => {
+    const response = await GET(
+      makeRequest(`http://localhost/api/usecases?${query}`),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.code).toBe('INVALID_TAG_ID');
+    expect(dbConnect).not.toHaveBeenCalled();
+    expect(UseCase.find).not.toHaveBeenCalled();
   });
 
   test('ObjectId tag ID filters tags.id', async () => {
@@ -526,6 +542,33 @@ describe('GET /api/usecases - combined filters', () => {
         },
       ],
     });
+  });
+
+  test('combines keyword search with mixed ObjectId and legacy tag IDs inside $and', async () => {
+    setupMongoResult([UC_1], 5);
+
+    const response = await GET(
+      makeRequest(
+        `http://localhost/api/usecases?q=park&tag_ids=${OBJECT_ID},5`,
+      ),
+    );
+    const body = await response.json();
+    const filter = getMongoFilter();
+
+    expect(response.status).toBe(200);
+    expect(filter.$or).toBeUndefined();
+    expect(filter.$and).toHaveLength(2);
+    expect(filter.$and[0].$or).toEqual([
+      { title: expect.any(RegExp) },
+      { description: expect.any(RegExp) },
+    ]);
+    expect(filter.$and[1].$or).toEqual([
+      { 'tags.id': { $in: [OBJECT_ID] } },
+      { 'tags.legacy_id': { $in: ['5'] } },
+    ]);
+    expect(UseCase.countDocuments).toHaveBeenCalledWith(filter);
+    expect(UseCase.find).toHaveBeenCalledWith(filter);
+    expect(body.pagination.total).toBe(5);
   });
 
   test('combines tag_name and keyword search without overwriting either condition', async () => {
