@@ -98,11 +98,36 @@ describe("Home Page", () => {
     cy.contains("Test Use Case").should("be.visible");
   });
 
-  it("displays all category cards returned by the API", () => {
-    cy.wait("@categories");
+  it('previews and submits Content search with the supported all mode', () => {
+    cy.intercept('GET', '/api/usecases?*', (request) => {
+      if (request.query.search_by === 'all') request.alias = 'contentSearch';
+      request.reply({ body: USECASES_STUB });
+    });
+    cy.intercept({ method: 'GET', pathname: '/en/usecases' }, (request) => {
+      if (request.query.search_by === 'all') request.alias = 'contentExplorerNavigation';
+    });
 
-    cy.contains("Business and Economy").should("be.visible");
-    cy.contains("Transport").should("be.visible");
+    cy.contains('button.search-option', 'Content').click();
+    cy.get('.search-input').type('water');
+
+    cy.wait('@contentSearch').its('request.query').should('deep.include', {
+      search: 'water',
+      search_by: 'all',
+    });
+
+    cy.get('button.search-button').click();
+    cy.wait('@contentExplorerNavigation').its('request.query').should('deep.include', {
+      search: 'water',
+      search_by: 'all',
+    });
+  });
+
+  it('displays all category cards returned by the API', () => {
+    // Wait for categories to load before asserting
+    cy.wait('@categories');
+    // Both stubbed categories should be visible as rendered cards
+    cy.contains('Business and Economy').should('be.visible');
+    cy.contains('Transport').should('be.visible');
   });
 
   it("the chatbot toggle button is visible on the home page", () => {

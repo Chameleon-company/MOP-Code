@@ -860,6 +860,10 @@ const HERO_SEARCH_MODES: { value: SEARCH_MODE; label: string }[] = [
 	{ value: SEARCH_MODE.TAG, label: "Tag" },
 ];
 
+// The homepage's Content label is a UI mode; the API calls this title-and-description search "all".
+const toApiSearchBy = (mode: SEARCH_MODE): "title" | "all" =>
+	mode === SEARCH_MODE.CONTENT ? "all" : "title";
+
 const FALLBACK_IMAGE = "/images/category-placeholder.png";
 
 function RecentUseCaseImage({ src, alt }: { src: string; alt: string }) {
@@ -943,7 +947,7 @@ const Dashboard = () => {
 					params.set("tag_name", searchTerm.trim());
 				} else {
 					params.set("search", searchTerm.trim());
-					params.set("search_by", searchMode);
+					params.set("search_by", toApiSearchBy(searchMode));
 				}
 				const json = await apiFetch<{ success: boolean; data?: any[] }>(
 					`/api/usecases?${params}`,
@@ -1048,13 +1052,10 @@ const Dashboard = () => {
 		if (trimmed) {
 			if (mode === SEARCH_MODE.TAG) {
 				params.set("tag_name", trimmed);
-			} else if (mode === SEARCH_MODE.TITLE) {
-				params.set("q", trimmed);
-				params.set("search_by", "title");
 			} else {
-				/* Content: match legacy behaviour — search title, description, and notebook body */
+				// Content searches title and description; notebook bodies in GridFS are not indexed.
 				params.set("q", trimmed);
-				params.set("search_by", "all");
+				params.set("search_by", toApiSearchBy(mode));
 			}
 		}
 
@@ -1113,7 +1114,7 @@ const Dashboard = () => {
 			params.set("tag_name", searchTerm.trim());
 		} else {
 			params.set("search", searchTerm.trim());
-			params.set("search_by", searchMode);
+			params.set("search_by", toApiSearchBy(searchMode));
 		}
 		router.push(`/usecases?${params.toString()}`);
 	};

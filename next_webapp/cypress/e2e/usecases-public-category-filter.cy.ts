@@ -83,6 +83,24 @@ describe("Public Use Case Explorer category filter", () => {
     });
   });
 
+  it("initializes Content from search_by=all and keeps title-description semantics", () => {
+    cy.intercept("GET", "/api/home/categories", {
+      success: true,
+      data: [transport, environment],
+    }).as("categories");
+
+    cy.visit("./usecases?search=water&search_by=all");
+
+    cy.wait("@allWithSearch").its("request.query").should("deep.include", {
+      search: "water",
+      search_by: "all",
+      page: "1",
+      pageSize: "9",
+    });
+    cy.get(searchInput).should("have.value", "water");
+    cy.contains("button", "Search by content").should("be.visible");
+  });
+
   it("keeps search usable when categories fail to load", () => {
     cy.intercept("GET", "/api/home/categories", { statusCode: 500, body: { success: false } });
     cy.visit("./usecases");
