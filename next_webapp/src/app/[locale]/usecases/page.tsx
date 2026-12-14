@@ -63,8 +63,8 @@ const UseCases: React.FC = () => {
   const searchBy = searchParams.get("search_by");
   const initMode: LocalSearchMode = searchParams.get("tag_name")
     ? "tag"
-    : searchBy === "tag"
-      ? "tag"
+    : searchBy === "all"
+      ? "content"
       : "title";
 
   const [searchTerm, setSearchTerm] = useState<string>(initTerm);
@@ -144,7 +144,7 @@ const params = new URLSearchParams({
             params.set("tag_name", term);
           } else {
             params.set("search", term);
-            params.set("search_by", "title");
+            params.set("search_by", mode === "content" ? "all" : "title");
           }
         }
 
