@@ -1,14 +1,14 @@
-// jest.config.js  ← ROOT level, next to package.json
 const nextJest = require('next/jest');
 
 const createJestConfig = nextJest({
-  dir: './',  // finds next.config.js and .env here
+  dir: './',
 });
 
 module.exports = createJestConfig({
   setupFilesAfterEnv: ['@testing-library/jest-dom'],
 
   moduleNameMapper: {
+    '^\\./src/(.*)$': '<rootDir>/src/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
 

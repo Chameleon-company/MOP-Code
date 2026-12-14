@@ -155,29 +155,39 @@ export async function GET(request) {
 
     // Validate page
     const rawPage = url.searchParams.get("page");
-    if (rawPage !== null && (isNaN(Number(rawPage)) || Number(rawPage) < 1)) {
+
+    if (
+      rawPage !== null &&
+      (!/^[0-9]+$/.test(rawPage) ||
+        !Number.isSafeInteger(Number(rawPage)) ||
+        Number(rawPage) < 1)
+    ) {
       return errorResponse(
-        "page must be a positive number",
+        "page must be a positive integer",
         400,
         "INVALID_PAGE",
         request,
       );
-    }
-    const page = Math.max(1, parseInt(rawPage ?? "1", 10) || 1);
+}
+const page = rawPage === null ? 1 : Number(rawPage);
 
     // Validate pageSize
     const rawPageSize = url.searchParams.get("pageSize");
+
     if (
       rawPageSize !== null &&
-      (isNaN(Number(rawPageSize)) || Number(rawPageSize) < 1)
+      (!/^[0-9]+$/.test(rawPageSize) ||
+        !Number.isSafeInteger(Number(rawPageSize)) ||
+        Number(rawPageSize) < 1)
     ) {
       return errorResponse(
-        "pageSize must be a positive number",
+        "pageSize must be a positive integer",
         400,
         "INVALID_PAGE_SIZE",
         request,
       );
     }
+
     if (rawPageSize !== null && Number(rawPageSize) > 100) {
       return errorResponse(
         "pageSize cannot exceed 100",
@@ -186,7 +196,19 @@ export async function GET(request) {
         request,
       );
     }
-    const pageSize = Math.max(1, parseInt(rawPageSize ?? "10", 10) || 10);
+
+    const pageSize = rawPageSize === null ? 10 : Number(rawPageSize);
+
+    const from = (page - 1) * pageSize;
+
+    if (!Number.isSafeInteger(from)) {
+      return errorResponse(
+        "page results in an invalid pagination offset",
+        400,
+        "INVALID_PAGE",
+        request,
+      );
+    }
 
     // Validate search_by — "content" was a valid value under the old
     // Supabase-backed route (it ilike-searched the inline `content` column).
@@ -299,7 +321,7 @@ export async function GET(request) {
       }
     }
 
-    const from = (page - 1) * pageSize;
+
 
     const [total, docs] = await Promise.all([
       UseCase.countDocuments(filter),
