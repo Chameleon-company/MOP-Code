@@ -47,6 +47,7 @@ Index of all MOP data science use cases, including domain, trimester, GitHub loc
 | UC00184_Analysing_Microclimate_and_Soil_Interactions_for_Urban_Sustainability | T2 2026 | Environmental Sustainability | Mahesh Chirra (updated: Aidan Page) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00184_Analysing_Microclimate_and_Soil_Interactions_for_Urban_Sustainability.ipynb) |
 | UC00187_Analysing_Business_Vulnerability_to_Foot_Traffic_Decline_During_Extreme_Weather | T2 2026 | Business and Economy | Vyshnavi Dinesh (updated: Jack Rochford) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00187_Analysing_Business_Vulnerability_to_Foot_Traffic_Decline_During_Extreme_Weather.ipynb) |
 | UC00213_Urban_Pedestrian_Climate_Impact_Prediction | T2 2026 | Transport and Mobility | Maverick Nguyen and Don Thivain Adrian Vithanage (updated: Hariharan Narayanan) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00213_Urban_Pedestrian_Climate_Impact_Prediction.ipynb) |
+| UC00233_Air_Quality_Forecasting_and_Alerts | T3 2026 | Environmental Sustainability | John Mulampallil Shaji (updated: Sasiru Geeshan Perera) | [File Link](https://github.com/Chameleon-company/MOP-Code/blob/master/usecases/FINALISED/UC00233_Air_Quality_Forecasting_and_Alerts.ipynb) |
 
 ### Ready To Publish 
 
