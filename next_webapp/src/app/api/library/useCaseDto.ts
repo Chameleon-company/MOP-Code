@@ -4,5 +4,6 @@
 // included here — fetch those from GET /api/usecases/[id]/content.
 export function toUseCaseDTO(doc: any) {
   const { _id, __v, ...rest } = doc;
+  delete rest.content;
   return { id: _id.toString(), ...rest };
 }
