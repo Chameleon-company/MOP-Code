@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import UseCase from "@/models/mongoose/UseCase";
 import { getAuthUser } from "@/app/api/library/auth";
@@ -13,6 +12,8 @@ import {
   uploadNotebookToGridFS,
   tryDeleteGridFSFile,
   InvalidCategoryRefError,
+  isObjectIdString,
+  isLegacyNumericId,
 } from "./_shared";
 
 // GridFS/streaming needs the Node runtime (mongoose, node:stream) — not edge.
@@ -146,12 +147,38 @@ export async function GET(request) {
     const search = url.searchParams.get("search")?.trim() || "";
     const keyword = (q || search).slice(0, 200);
 
-    const categoryId = url.searchParams.get("category_id");
-    const tagId = url.searchParams.get("tag_id");
-    const tagIds = url.searchParams.get("tag_ids");
+    const categoryId = url.searchParams.get("category_id")?.trim() || "";
+    const tagId = url.searchParams.get("tag_id")?.trim() || "";
+    const tagIds = (url.searchParams.get("tag_ids") ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const tagFilterValues = [...(tagId ? [tagId] : []), ...tagIds];
     const tagSlug = url.searchParams.get("tag")?.trim();
     // tag_name: search tags by name (ilike), used by the usecases explore page
     const tagName = url.searchParams.get("tag_name")?.trim();
+
+    if (
+      categoryId &&
+      !isObjectIdString(categoryId) &&
+      !isLegacyNumericId(categoryId)
+    ) {
+      const error = new InvalidCategoryRefError(categoryId);
+      return errorResponse(error.message, 400, "INVALID_CATEGORY_ID", request);
+    }
+
+    if (
+      tagFilterValues.some(
+        (value) => !isObjectIdString(value) && !isLegacyNumericId(value),
+      )
+    ) {
+      return errorResponse(
+        "Invalid tag ID: expected a 24-character ObjectId or a numeric legacy ID",
+        400,
+        "INVALID_TAG_ID",
+        request,
+      );
+    }
 
     // Validate page
     const rawPage = url.searchParams.get("page");
@@ -247,7 +274,7 @@ export async function GET(request) {
     // numeric id as a string (category.legacy_id) — match whichever shape
     // the caller sent.
     if (categoryId) {
-      if (mongoose.Types.ObjectId.isValid(categoryId)) {
+      if (isObjectIdString(categoryId)) {
         filter["category.id"] = categoryId;
       } else {
         filter["category.legacy_id"] = categoryId;
@@ -263,24 +290,9 @@ export async function GET(request) {
     }
 
     // tag_id / tag_ids: same legacy-numeric-vs-ObjectId split as category_id.
-    const tagFilterValues = [];
-    if (tagId) tagFilterValues.push(tagId);
-    if (tagIds) {
-      tagFilterValues.push(
-        ...tagIds
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-      );
-    }
-
     if (tagFilterValues.length > 0) {
-      const objectIdValues = tagFilterValues.filter((v) =>
-        mongoose.Types.ObjectId.isValid(v),
-      );
-      const legacyValues = tagFilterValues.filter(
-        (v) => !mongoose.Types.ObjectId.isValid(v),
-      );
+      const objectIdValues = tagFilterValues.filter(isObjectIdString);
+      const legacyValues = tagFilterValues.filter(isLegacyNumericId);
 
       const tagOr = [];
       if (objectIdValues.length > 0) {
