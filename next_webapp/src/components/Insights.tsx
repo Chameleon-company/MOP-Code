@@ -1,6 +1,7 @@
 ﻿"use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { Link } from "@/i18n-navigation";
 import { apiFetch } from "@/lib/apiFetch";
 
 
@@ -89,9 +90,11 @@ const Insights: React.FC = () => {
             };
 
             return (
-              <div
+              <Link
                 key={cat.id}
-                className={`bg-gray-50 dark:bg-[#37474F] hover:bg-gray-100 dark:hover:bg-[#455A64] rounded-2xl shadow-md hover:shadow-2xl border-2 border-transparent ${style.border} transition-all duration-300 flex flex-col group hover:-translate-y-1`}
+                href={`/usecases?category_id=${encodeURIComponent(String(cat.id))}`}
+                aria-label={`Explore ${cat.category_name} use cases`}
+                className={`bg-gray-50 dark:bg-[#37474F] hover:bg-gray-100 dark:hover:bg-[#455A64] rounded-2xl shadow-md hover:shadow-2xl border-2 border-transparent ${style.border} transition-all duration-300 flex flex-col group hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-500 focus-visible:ring-offset-4`}
               >
                 <div className="relative h-44 overflow-hidden rounded-t-2xl">
                   <CategoryTileImage
@@ -113,7 +116,7 @@ const Insights: React.FC = () => {
                     {cat.description || ""}
                   </p>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
