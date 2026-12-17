@@ -1,7 +1,7 @@
 ﻿"use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Link } from "@/i18n-navigation";
+import { useLocale } from "next-intl";
 import { apiFetch } from "@/lib/apiFetch";
 
 
@@ -43,6 +43,7 @@ function CategoryTileImage({ src, alt }: { src: string; alt: string }) {
 }
 
 const Insights: React.FC = () => {
+  const locale = useLocale();
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -90,9 +91,9 @@ const Insights: React.FC = () => {
             };
 
             return (
-              <Link
+              <a
                 key={cat.id}
-                href={`/usecases?category_id=${encodeURIComponent(String(cat.id))}`}
+                href={`/${locale}/usecases?category_id=${encodeURIComponent(String(cat.id))}`}
                 aria-label={`Explore ${cat.category_name} use cases`}
                 className={`bg-gray-50 dark:bg-[#37474F] hover:bg-gray-100 dark:hover:bg-[#455A64] rounded-2xl shadow-md hover:shadow-2xl border-2 border-transparent ${style.border} transition-all duration-300 flex flex-col group hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-500 focus-visible:ring-offset-4`}
               >
@@ -116,7 +117,7 @@ const Insights: React.FC = () => {
                     {cat.description || ""}
                   </p>
                 </div>
-              </Link>
+              </a>
             );
           })}
         </div>

@@ -8,7 +8,7 @@ import { Link, useRouter } from "@/i18n-navigation";
 import Image from "next/image";
 import secondimage from "../../public/img/second_image.png";
 import HeroSlider, { HERO_SLIDES } from "@/components/HeroSlider";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CaseStudy, CATEGORY, SEARCH_MODE, SearchParams } from "@/app/types";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { apiFetch } from "@/lib/apiFetch";
@@ -403,7 +403,7 @@ const style = `
 .dark .search-results-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
 }
-button.search-result-item {
+.search-result-item {
   display: block;
   width: 100%;
   margin: 0;
@@ -417,19 +417,19 @@ button.search-result-item {
   background: transparent;
   transition: background 0.15s ease;
 }
-.dark button.search-result-item {
+.dark .search-result-item {
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
-button.search-result-item:last-of-type {
+.search-result-item:last-of-type {
   border-bottom: none;
 }
-button.search-result-item:hover {
+.search-result-item:hover {
   background: #f8fafc;
 }
-.dark button.search-result-item:hover {
+.dark .search-result-item:hover {
   background: rgba(255, 255, 255, 0.06);
 }
-button.search-result-item:focus-visible {
+.search-result-item:focus-visible {
   outline: 2px solid #10b981;
   outline-offset: -2px;
 }
@@ -890,6 +890,7 @@ const Dashboard = () => {
   //edits for use case studies
   const router = useRouter();
 
+	const locale = useLocale();
 	const t = useTranslations("common");
 	const t_hero = useTranslations("hero");
 	const heroTitle = t_hero("hero-top");
@@ -1095,11 +1096,6 @@ const Dashboard = () => {
 		}
 	};
 
-	const handleCaseStudyClick = (study: CaseStudy) => {
-		setShowSearchResults(false);
-		router.push(`/usecases?search=${encodeURIComponent(study.title)}&search_by=title`);
-	};
-
 	const scrollToContent = () => {
 		document.querySelector(".our-vision-section")?.scrollIntoView({
 			behavior: "smooth",
@@ -1248,13 +1244,12 @@ const Dashboard = () => {
 													<p>Searching…</p>
 												</div>
 											) : filteredCaseStudies.length > 0 ? (
-												filteredCaseStudies.map((study) => (
-													<button
-														key={study.id}
-														type="button"
-														className="search-result-item"
-														onClick={() => handleCaseStudyClick(study)}
-													>
+								filteredCaseStudies.map((study) => (
+											<a
+															key={study.id}
+											href={`/${locale}/usecases/${study.id}`}
+															className="search-result-item"
+														>
 														<span className="search-result-title">
 															{study.title}
 														</span>
@@ -1280,7 +1275,7 @@ const Dashboard = () => {
 																))}
 															</div>
 														) : null}
-													</button>
+											</a>
 												))
 											) : (
 												<div className="no-results">

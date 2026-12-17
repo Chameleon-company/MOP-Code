@@ -331,7 +331,7 @@ export default function AddUseCasePage() {
   const [imageUploading, setImageUploading] = useState(false);
   const imageUploadPromiseRef = useRef<Promise<string | null> | null>(null);
   const [notebookFile, setNotebookFile] = useState<File | null>(null);
-  const [notebookContent, setNotebookContent] = useState<string | null>(null);
+  const notebookReadPromiseRef = useRef<Promise<string | null> | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -386,21 +386,27 @@ export default function AddUseCasePage() {
       return;
     }
     setNotebookFile(file);
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
+    let readPromise: Promise<string | null>;
+    readPromise = file.text().then((text) => {
+      if (notebookReadPromiseRef.current !== readPromise) return null;
       try {
         const parsed = JSON.parse(text);
         if (!Array.isArray(parsed.cells)) throw new Error();
-        setNotebookContent(text);
         setError("");
+        return text;
       } catch {
         setError("Invalid notebook file — could not parse .ipynb JSON.");
         setNotebookFile(null);
-        setNotebookContent(null);
+        return null;
       }
-    };
-    reader.readAsText(file);
+    }).catch(() => {
+      if (notebookReadPromiseRef.current === readPromise) {
+        setError("Invalid notebook file - could not parse .ipynb JSON.");
+        setNotebookFile(null);
+      }
+      return null;
+    });
+    notebookReadPromiseRef.current = readPromise;
   }
 
   function addTag() {
@@ -425,6 +431,15 @@ export default function AddUseCasePage() {
       const authHeaders = getAuthHeaders();
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       const userId = Number(user.userId ?? user.id ?? 0);
+      const content = notebookFile
+        ? await notebookReadPromiseRef.current
+        : null;
+
+      if (notebookFile && !content) {
+        setError("Invalid notebook file - could not parse .ipynb JSON.");
+        setSaving(false);
+        return;
+      }
 
       // Await the pre-upload that started when the user picked the file
       let coverImgUrl: string | null = null;
@@ -444,7 +459,7 @@ export default function AddUseCasePage() {
           title,
           description,
           cover_img: coverImgUrl,
-          content: notebookContent ?? null,
+          content,
           category_id: categoryId || null,
           created_by: userId,
           tags,
@@ -666,7 +681,10 @@ export default function AddUseCasePage() {
           {notebookFile && (
             <button
               type="button"
-              onClick={() => { setNotebookFile(null); setNotebookContent(null); }}
+              onClick={() => {
+                setNotebookFile(null);
+                notebookReadPromiseRef.current = null;
+              }}
               className="mt-2 text-xs text-red-500 hover:underline"
             >
               Remove notebook
