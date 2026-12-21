@@ -52,6 +52,17 @@ const USECASES_STUB = {
   ],
 };
 
+const SEARCH_RESULT_STUB = {
+  success: true,
+  data: [{
+    id: "public-detail-test",
+    title: "Test Use Case",
+    description: "A public search result.",
+    tags: [{ name: "climate", slug: "climate" }],
+    cover_img: "",
+  }],
+};
+
 // Empty response for category-filtered use cases
 const EMPTY_USECASES_STUB = {
   success: true,
@@ -98,16 +109,51 @@ describe("Home Page", () => {
     cy.contains("Test Use Case").should("be.visible");
   });
 
-  it("previews and submits Content search with the supported all mode", () => {
+  it("opens the matching detail page when a Title preview result is selected", () => {
     cy.intercept("GET", "/api/usecases?*", (request) => {
-      if (
-        request.query.search_by === "all" &&
-        request.query.search === "water"
-      ) {
-        request.alias = "contentSearch";
-      }
-      request.reply({ body: USECASES_STUB });
+      if (request.query.search === "Test Use Case") request.alias = "titleSearch";
+      request.reply({ body: SEARCH_RESULT_STUB });
     });
+    cy.intercept("GET", "/api/usecases/public-detail-test", {
+      body: {
+        success: true,
+        data: {
+          id: "public-detail-test",
+          title: "Test Use Case",
+          description: "A public search result.",
+          tags: [{ name: "climate" }],
+          content_file_id: "gridfs-content-id",
+          content_type: "notebook",
+        },
+      },
+    }).as("detailMetadata");
+    cy.intercept("GET", "/api/usecases/public-detail-test/content", {
+      statusCode: 200,
+      body: JSON.stringify({
+        cells: [{ cell_type: "markdown", source: ["Notebook body from content route"] }],
+      }),
+    }).as("detailContent");
+
+    cy.get(".search-input").type("Test Use Case");
+    cy.wait("@titleSearch").its("request.query").should("deep.include", {
+      search: "Test Use Case",
+      search_by: "title",
+    });
+    cy.contains(".search-result-item", "Test Use Case")
+      .should("have.attr", "href")
+      .and("include", "/usecases/public-detail-test");
+    cy.contains(".search-result-item", "Test Use Case").click();
+
+    cy.location("pathname").should("include", "/usecases/public-detail-test");
+    cy.wait(["@detailMetadata", "@detailContent"]);
+    cy.contains("h1", "Test Use Case").should("be.visible");
+    cy.contains("Notebook body from content route").should("be.visible");
+  });
+
+  it("previews and submits Content search with the supported all mode", () => {
+    cy.intercept("GET", "/api/usecases?*", {
+      body: USECASES_STUB,
+    }).as("useCaseSearch");
     cy.intercept({ method: "GET", pathname: "/en/usecases" }, (request) => {
       if (
         request.query.search_by === "all" &&
@@ -120,7 +166,7 @@ describe("Home Page", () => {
     cy.contains('button.search-option', 'Content').click();
     cy.get('.search-input').type('water');
 
-    cy.wait("@contentSearch").its("request.query").should("deep.include", {
+    cy.wait("@useCaseSearch").its("request.query").should("deep.include", {
       search: "water",
       search_by: "all",
     });
@@ -132,6 +178,39 @@ describe("Home Page", () => {
         search: "water",
         search_by: "all",
       });
+    cy.wait("@useCaseSearch").its("request.query").should("deep.include", {
+      search: "water",
+      search_by: "all",
+    });
+    cy.location("search").should("include", "search_by=all");
+    cy.contains("Test Use Case").should("be.visible");
+  });
+
+  it("previews Tag results and submits the same tag filter to the Explorer", () => {
+    cy.intercept("GET", "/api/usecases?*", (request) => {
+      if (request.query.tag_name === "climate") request.alias = "tagSearch";
+      request.reply({ body: SEARCH_RESULT_STUB });
+    });
+    cy.intercept({ method: "GET", pathname: "/en/usecases" }, (request) => {
+      if (request.query.tag_name === "climate") request.alias = "tagExplorerNavigation";
+    });
+
+    cy.contains('button.search-option', 'Tag').click();
+    cy.get('.search-input').type('climate');
+    cy.wait("@tagSearch").its("request.query").should("deep.include", {
+      tag_name: "climate",
+    });
+    cy.contains(".search-result-item", "Test Use Case").should("be.visible");
+
+    cy.get("button.search-button").click();
+    cy.wait("@tagExplorerNavigation").its("request.query").should("deep.include", {
+      tag_name: "climate",
+    });
+    cy.wait("@tagSearch").its("request.query").should("deep.include", {
+      tag_name: "climate",
+    });
+    cy.location("search").should("include", "tag_name=climate");
+    cy.contains("Test Use Case").should("be.visible");
   });
 
   it("displays all category cards returned by the API", () => {
@@ -178,7 +257,8 @@ describe("Home Page", () => {
     cy.get('a[aria-label="Explore Business and Economy use cases"]').click();
 
     // Verify navigation to the Use Case Explorer
-    cy.location("pathname").should("match", /\/usecases$/);
+    // The app includes the active locale (for example, /en/usecases) in its path.
+    cy.location("pathname").should("match", /(?:^|\/)usecases$/);
 
     // Verify the real category ID is present in the URL
     cy.location("search").should(

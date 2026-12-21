@@ -35,7 +35,15 @@ describe('Public use case detail content states', () => {
     }).as('content');
 
     visitDetail();
-    cy.wait(['@metadata', '@content']);
+    cy.wait(['@metadata', '@content']).then(([metadataRequest, contentRequest]) => {
+      expect(metadataRequest.response?.body.data).to.include({
+        content_file_id: 'gridfs-content-id',
+        content_type: 'notebook',
+      });
+      expect(metadataRequest.response?.body.data).not.to.have.property('content');
+      expect(metadataRequest.request.url).not.to.include('/content');
+      expect(contentRequest.request.url).to.include(`/api/usecases/${useCaseId}/content`);
+    });
     cy.contains('Failed to load notebook content.').should('be.visible');
     cy.contains('Use case not found').should('not.exist');
     cy.contains('button', 'Retry').click();
@@ -45,6 +53,8 @@ describe('Public use case detail content states', () => {
     cy.contains('Failed to load notebook content.').should('not.exist');
     cy.get(`a[href="/api/usecases/${useCaseId}/content"]`)
       .should('have.attr', 'download', 'Detail page test use case.ipynb');
+    cy.get(`a[href="/api/usecases/${useCaseId}/content"]`).click();
+    cy.wait('@content').its('response.statusCode').should('eq', 200);
   });
 
   it('shows not found when the metadata request returns 404', () => {
@@ -96,7 +106,16 @@ describe('Public use case detail content states', () => {
     }).as('content');
 
     visitDetail();
-    cy.wait(['@metadata', '@content']);
+    cy.wait('@metadata').then((metadataRequest) => {
+      expect(metadataRequest.response?.body).to.deep.equal(
+        metadata({ content_type: 'html' }),
+      );
+      expect(metadataRequest.response?.body.data).not.to.have.property('content');
+      expect(metadataRequest.request.url).not.to.include('/content');
+    });
+    cy.wait('@content').then((contentRequest) => {
+      expect(contentRequest.request.url).to.include(`/api/usecases/${useCaseId}/content`);
+    });
     cy.get('iframe[title="Detail page test use case"]')
       .should('have.attr', 'srcdoc', '<h1>Legacy HTML content</h1>');
   });

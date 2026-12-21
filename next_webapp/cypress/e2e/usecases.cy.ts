@@ -288,3 +288,38 @@ describe('Admin — use cases: delete', () => {
     cy.contains('td', 'Bike Share Utilisation').should('be.visible');
   });
 });
+
+describe('Public Use Case Explorer - homepage search handoff', () => {
+  it('keeps Content mode and results when opened from the homepage search URL', () => {
+    cy.intercept('GET', '/api/home/categories', {
+      statusCode: 200,
+      body: { success: true, data: [] },
+    }).as('publicCategories');
+    cy.intercept('GET', '/api/usecases?*', (request) => {
+      if (request.query.search === 'water') request.alias = 'publicContentSearch';
+      request.reply({
+        statusCode: 200,
+        body: {
+          success: true,
+          data: [{
+            id: 'public-water-use-case',
+            title: 'Water quality analysis',
+            description: 'Public content search result',
+            tags: [],
+          }],
+          pagination: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+        },
+      });
+    });
+
+    cy.visit('/usecases?search=water&search_by=all');
+    cy.wait('@publicCategories');
+    cy.wait('@publicContentSearch').its('request.query').should('deep.include', {
+      search: 'water',
+      search_by: 'all',
+    });
+
+    cy.contains('button', 'Search by content').should('be.visible');
+    cy.contains('Water quality analysis').should('be.visible');
+  });
+});

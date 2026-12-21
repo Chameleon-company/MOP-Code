@@ -30,6 +30,7 @@ export default function EditUseCasePage() {
   // undefined = untouched (no change on submit); null = explicitly cleared
   // (removed) by the user; string = a new notebook to upload.
   const [notebookContent, setNotebookContent] = useState<string | null | undefined>(undefined);
+  const notebookReadPromiseRef = useRef<Promise<string | null> | null>(null);
 
   const [fetchLoading, setFetchLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
@@ -133,20 +134,22 @@ export default function EditUseCasePage() {
     setSaveError("");
     setNotebookFile(file);
 
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
+    let readPromise: Promise<string | null>;
+    readPromise = file.text().then((text) => {
+      if (notebookReadPromiseRef.current !== readPromise) return null;
       try {
         const parsed = JSON.parse(text);
         if (!Array.isArray(parsed.cells)) throw new Error();
         setNotebookContent(text);
+        return text;
       } catch {
         setSaveError("Invalid notebook file — could not parse .ipynb JSON.");
         setNotebookFile(null);
         setNotebookContent(undefined);
+        return null;
       }
-    };
-    reader.readAsText(file);
+    });
+    notebookReadPromiseRef.current = readPromise;
   }
 
   function handleAddTag() {
@@ -192,7 +195,15 @@ export default function EditUseCasePage() {
         coverImgUrl = uploaded;
       }
 
-      const updatedContent = notebookContent;
+      let updatedContent = notebookContent;
+      if (notebookFile) {
+        updatedContent = await notebookReadPromiseRef.current;
+        if (typeof updatedContent !== "string") {
+          setSaveError("Invalid notebook file - could not parse .ipynb JSON.");
+          setSaving(false);
+          return;
+        }
+      }
 
       await apiFetch(`/api/usecases/${id}`, {
         method: "PUT",
@@ -476,6 +487,7 @@ export default function EditUseCasePage() {
                 type="button"
                 onClick={() => {
                   setNotebookFile(null);
+                  notebookReadPromiseRef.current = null;
                   // null (not undefined) so the PUT body explicitly sends
                   // content: null — the backend's "clear the notebook"
                   // signal. undefined would omit the field entirely and the
