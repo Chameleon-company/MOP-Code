@@ -166,6 +166,82 @@ describe('GET /api/usecases - pagination', () => {
     expect(body.pagination.totalPages).toBe(3);
   });
 
+
+  test.each([
+    ['decimal', '1.5'],
+    ['zero', '0'],
+    ['negative', '-1'],
+    ['alphabetic', 'abc'],
+    ['whitespace-only', '   '],
+    ['unsafe large number', '9007199254740992'],
+  ])('rejects %s page values', async (_description, value) => {
+    const response = await GET(
+      makeRequest(
+        `http://localhost/api/usecases?page=${encodeURIComponent(value)}`,
+      ),
+    );
+
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.code).toBe('INVALID_PAGE');
+    expect(dbConnect).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['decimal', '2.5'],
+    ['zero', '0'],
+    ['negative', '-1'],
+    ['alphabetic', 'abc'],
+    ['whitespace-only', '   '],
+    ['unsafe large number', '9007199254740992'],
+  ])('rejects %s pageSize values', async (_description, value) => {
+    const response = await GET(
+      makeRequest(
+        `http://localhost/api/usecases?pageSize=${encodeURIComponent(value)}`,
+      ),
+    );
+
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.code).toBe('INVALID_PAGE_SIZE');
+    expect(dbConnect).not.toHaveBeenCalled();
+  });
+
+  test('accepts pageSize of 100', async () => {
+    const chain = setupMongoResult([], 100);
+
+    const response = await GET(
+      makeRequest(
+        'http://localhost/api/usecases?page=1&pageSize=100',
+      ),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.pagination.page).toBe(1);
+    expect(body.pagination.pageSize).toBe(100);
+    expect(chain.skip).toHaveBeenCalledWith(0);
+    expect(chain.limit).toHaveBeenCalledWith(100);
+  });
+
+  test('rejects an unsafe pagination offset', async () => {
+    const response = await GET(
+      makeRequest(
+        'http://localhost/api/usecases?page=9007199254740991&pageSize=100',
+      ),
+    );
+
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.code).toBe('INVALID_PAGE');
+    expect(dbConnect).not.toHaveBeenCalled();
+    expect(UseCase.find).not.toHaveBeenCalled();
+  });
+
+
   test('invalid page returns 400 INVALID_PAGE', async () => {
     const response = await GET(
       makeRequest(
